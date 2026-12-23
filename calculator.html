@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор бетону та опалубки — Демо</title>
+  <style>
+    :root {
+      --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b;
+      --border: #262b36; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --accent-hover: #2563eb; --success: #10b981;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg); color: var(--text); line-height: 1.5;
+      -webkit-font-smoothing: antialiased; padding-bottom: 60px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; background: rgba(15, 17, 21, 0.85);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 100;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .back-link { font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+    .back-link:hover { color: var(--text); }
+
+    .hero { padding: 48px 0 32px; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12); color: #60a5fa;
+      font-size: 0.8rem; font-weight: 500; margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); letter-spacing: -0.02em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 600px; font-size: 0.98rem; }
+
+    .calc-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .panel-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; color: var(--muted); }
+    input, select {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; color: var(--text); font-size: 0.98rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .results-panel { position: sticky; top: 84px; }
+    .total-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .total-label { font-size: 0.82rem; color: #93c5fd; margin-bottom: 4px; }
+    .total-value { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; }
+    .stat-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .stat-name { color: var(--muted); }
+    .stat-val { font-weight: 600; text-align: right; }
+
+    .btn {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center;
+      padding: 13px 18px; border-radius: 10px; font-weight: 500; font-size: 0.95rem;
+      border: none; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary.copied { background: var(--success); }
+    .note { margin-top: 12px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+    @media (max-width: 760px) { .calc-grid { grid-template-columns: 1fr; } .results-panel { position: static; } }
+    @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">DevPortfolio</a>
+      <a href="index.html" class="back-link">← Назад до портфоліо</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Демо-калькулятор</div>
+      <h1>Калькулятор бетону та опалубки</h1>
+      <p>Введіть розміри плити й орієнтовні ціни — розрахунок оновлюється миттєво. Готовий результат можна скопіювати одним кліком.</p>
+    </section>
+
+    <div class="calc-grid">
+      <div class="panel">
+        <div class="panel-title">1. Розміри плити</div>
+        <div class="form-grid">
+          <div class="field"><label for="length">Довжина (м)</label><input type="number" id="length" value="10" min="0.1" step="0.1" /></div>
+          <div class="field"><label for="width">Ширина (м)</label><input type="number" id="width" value="5" min="0.1" step="0.1" /></div>
+          <div class="field"><label for="thickness">Товщина / висота (см)</label><input type="number" id="thickness" value="15" min="1" step="1" /></div>
+          <div class="field">
+            <label for="reserve">Запас бетону</label>
+            <select id="reserve">
+              <option value="0">Без запасу (0%)</option>
+              <option value="5">5%</option>
+              <option value="10" selected>10% (рекомендовано)</option>
+              <option value="15">15%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-title">2. Опалубка та ціни</div>
+        <div class="form-grid" style="margin-bottom: 0;">
+          <div class="field">
+            <label for="boardWidth">Ширина дошки опалубки (см)</label>
+            <select id="boardWidth">
+              <option value="10">10 см</option>
+              <option value="15" selected>15 см</option>
+              <option value="20">20 см</option>
+            </select>
+          </div>
+          <div class="field"><label for="concretePrice">Ціна бетону (грн / м³)</label><input type="number" id="concretePrice" value="3200" min="0" step="50" /></div>
+          <div class="field"><label for="boardPrice">Ціна дошки (грн / пог. м)</label><input type="number" id="boardPrice" value="65" min="0" step="5" /></div>
+          <div class="field"><label for="workPrice">Робота по заливці (грн / м²)</label><input type="number" id="workPrice" value="450" min="0" step="10" /></div>
+        </div>
+      </div>
+
+      <aside class="panel results-panel">
+        <div class="panel-title">Результат розрахунку</div>
+        <div class="total-box">
+          <div class="total-label">Орієнтовна загальна вартість</div>
+          <div class="total-value" id="totalCost">0 грн</div>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row"><span class="stat-name">Площа плити</span><span class="stat-val" id="areaOut">0 м²</span></div>
+          <div class="stat-row"><span class="stat-name">Чистий об’єм бетону</span><span class="stat-val" id="cleanVolumeOut">0 м³</span></div>
+          <div class="stat-row"><span class="stat-name">Бетон із запасом</span><span class="stat-val" id="finalVolumeOut">0 м³</span></div>
+          <div class="stat-row"><span class="stat-name">Периметр опалубки</span><span class="stat-val" id="perimeterOut">0 м</span></div>
+          <div class="stat-row"><span class="stat-name">Потрібно дошки (пог. м)</span><span class="stat-val" id="boardMetersOut">0 пог. м</span></div>
+          <div class="stat-row"><span class="stat-name">Вартість бетону</span><span class="stat-val" id="concreteCostOut">0 грн</span></div>
+          <div class="stat-row"><span class="stat-name">Вартість дошки</span><span class="stat-val" id="boardCostOut">0 грн</span></div>
+          <div class="stat-row"><span class="stat-name">Робота (орієнтовно)</span><span class="stat-val" id="workCostOut">0 грн</span></div>
+        </div>
+        <button class="btn btn-primary" id="copyBtn" type="button">Скопіювати розрахунок</button>
+        <div class="note">Без урахування арматури, щебеню, плівки та доставки міксера.</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const inputs = ['length', 'width', 'thickness', 'reserve', 'boardWidth', 'concretePrice', 'boardPrice', 'workPrice'].map(id => document.getElementById(id));
+    const el = id => document.getElementById(id);
+    const fmtMoney = n => Math.round(n).toLocaleString('uk-UA') + ' грн';
+    const fmtNum = (n, d = 2) => n.toLocaleString('uk-UA', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    let lastSummary = '';
+
+    function calculate() {
+      const length = Math.max(0, parseFloat(el('length').value) || 0);
+      const width = Math.max(0, parseFloat(el('width').value) || 0);
+      const thicknessCm = Math.max(0, parseFloat(el('thickness').value) || 0);
+      const reservePct = Math.max(0, parseFloat(el('reserve').value) || 0);
+      const boardWidthCm = Math.max(1, parseFloat(el('boardWidth').value) || 15);
+      const concretePrice = Math.max(0, parseFloat(el('concretePrice').value) || 0);
+      const boardPrice = Math.max(0, parseFloat(el('boardPrice').value) || 0);
+      const workPrice = Math.max(0, parseFloat(el('workPrice').value) || 0);
+
+      const area = length * width;
+      const cleanVolume = area * (thicknessCm / 100);
+      const finalVolume = cleanVolume * (1 + reservePct / 100);
+      const perimeter = 2 * (length + width);
+      const rowsNeeded = Math.ceil(thicknessCm / boardWidthCm) || 0;
+      const boardMeters = perimeter * rowsNeeded;
+
+      const concreteCost = finalVolume * concretePrice;
+      const boardCost = boardMeters * boardPrice;
+      const workCost = area * workPrice;
+      const totalCost = concreteCost + boardCost + workCost;
+
+      el('areaOut').textContent = `${fmtNum(area)} м²`;
+      el('cleanVolumeOut').textContent = `${fmtNum(cleanVolume)} м³`;
+      el('finalVolumeOut').textContent = `${fmtNum(finalVolume)} м³`;
+      el('perimeterOut').textContent = `${fmtNum(perimeter)} м`;
+      el('boardMetersOut').textContent = `${fmtNum(boardMeters, 1)} пог. м (${rowsNeeded} ряд.)`;
+      el('concreteCostOut').textContent = fmtMoney(concreteCost);
+      el('boardCostOut').textContent = fmtMoney(boardCost);
+      el('workCostOut').textContent = fmtMoney(workCost);
+      el('totalCost').textContent = fmtMoney(totalCost);
+
+      lastSummary = [
+        `Розрахунок заливки плити:`,
+        `• Розміри: ${fmtNum(length)} × ${fmtNum(width)} м, товщина ${fmtNum(thicknessCm)} см`,
+        `• Площа: ${fmtNum(area)} м²`,
+        `• Бетон (з запасом ${reservePct}%): ${fmtNum(finalVolume)} м³ — ${fmtMoney(concreteCost)}`,
+        `• Опалубка (${boardWidthCm} см, ${rowsNeeded} ряд.): ${fmtNum(boardMeters, 1)} пог. м — ${fmtMoney(boardCost)}`,
+        `• Робота (орієнтовно): ${fmtMoney(workCost)}`,
+        `• Разом: ${fmtMoney(totalCost)}`
+      ].join('\n');
+    }
+
+    inputs.forEach(input => input.addEventListener('input', calculate));
+    el('copyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastSummary).then(() => {
+        const btn = el('copyBtn');
+        btn.textContent = 'Скопійовано!'; btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Скопіювати розрахунок'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    calculate();
+  </script>
+</body>
+</html>

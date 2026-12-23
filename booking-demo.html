@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Онлайн-запис та бронювання — Демо</title>
+  <style>
+    :root {
+      --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b;
+      --border: #262b36; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --accent-hover: #2563eb; --success: #10b981;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg); color: var(--text); line-height: 1.5;
+      -webkit-font-smoothing: antialiased; padding-bottom: 60px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      position: sticky; top: 0; background: rgba(15, 17, 21, 0.85);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 100;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .back-link { font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+    .back-link:hover { color: var(--text); }
+
+    .hero { padding: 48px 0 28px; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12); color: #60a5fa;
+      font-size: 0.8rem; font-weight: 500; margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); letter-spacing: -0.02em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 620px; font-size: 0.98rem; margin-bottom: 22px; }
+
+    /* Перемикач ніші */
+    .niche-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .niche-btn {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.88rem;
+      font-weight: 500; cursor: pointer; transition: all 0.2s;
+    }
+    .niche-btn:hover { border-color: #3f4656; color: var(--text); }
+    .niche-btn.active {
+      background: rgba(59, 130, 246, 0.16); border-color: var(--accent); color: #60a5fa;
+    }
+
+    .grid-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .panel-title {
+      font-size: 1.05rem; font-weight: 600; margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .step-hint { font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+
+    /* Картки послуг */
+    .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .service-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .service-card:hover { border-color: #3f4656; }
+    .service-card.active {
+      background: rgba(59, 130, 246, 0.12); border-color: var(--accent);
+    }
+    .service-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+    .service-desc { font-size: 0.8rem; color: var(--muted); }
+    .service-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+    .service-price { font-weight: 700; color: #60a5fa; }
+    .service-dur { color: var(--muted); font-size: 0.78rem; }
+
+    /* Вибір дня та часу */
+    .days-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .day-chip {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .day-chip:hover { border-color: #3f4656; }
+    .day-chip.active { background: rgba(59, 130, 246, 0.16); border-color: var(--accent); }
+    .day-week { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .day-num { font-size: 0.95rem; font-weight: 600; margin-top: 2px; }
+    .day-chip.active .day-num { color: #60a5fa; }
+
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+    .slot-btn {
+      padding: 9px 6px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.86rem;
+      font-weight: 500; cursor: pointer; transition: all 0.2s;
+    }
+    .slot-btn:hover:not(:disabled) { border-color: #3f4656; }
+    .slot-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .slot-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+
+    /* Форма */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.84rem; color: var(--muted); }
+    input, textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; color: var(--text); font-size: 0.95rem;
+      font-family: inherit; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 76px; }
+
+    /* Права панель підсумку */
+    .summary-panel { position: sticky; top: 84px; }
+    .summary-box {
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px; padding: 16px; margin-bottom: 18px;
+    }
+    .summary-label { font-size: 0.78rem; color: #93c5fd; margin-bottom: 4px; }
+    .summary-total { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .stat-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+      padding-bottom: 9px; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .stat-name { color: var(--muted); }
+    .stat-val { font-weight: 600; text-align: right; }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 16px; border-radius: 10px; font-weight: 500; font-size: 0.93rem;
+      border: none; cursor: pointer; text-decoration: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary.done { background: var(--success); }
+
+    .msg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-tg { background: #229ED9; color: #fff; font-size: 0.86rem; padding: 10px; }
+    .btn-tg:hover { filter: brightness(1.08); }
+    .btn-vb { background: #7360F2; color: #fff; font-size: 0.86rem; padding: 10px; }
+    .btn-vb:hover { filter: brightness(1.08); }
+    .btn-outline { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-size: 0.86rem; padding: 10px; }
+    .btn-outline:hover { border-color: #3f4656; }
+
+    .status-note {
+      margin-top: 12px; font-size: 0.8rem; color: var(--muted); text-align: center;
+      min-height: 18px;
+    }
+    .status-note.ok { color: #34d399; }
+
+    @media (max-width: 780px) {
+      .grid-layout { grid-template-columns: 1fr; }
+      .summary-panel { position: static; }
+    }
+    @media (max-width: 520px) {
+      .services-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">DevPortfolio</a>
+      <a href="index.html" class="back-link">← Назад до портфоліо</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Демо-запис • Універсальний шаблон</div>
+      <h1 id="pageTitle">Онлайн-запис у барбершоп</h1>
+      <p id="pageDesc">Оберіть послугу, зручний день і час — система одразу формує заявку для відправки в Telegram, Viber або копіювання.</p>
+
+      <div class="niche-tabs" id="nicheTabs">
+        <button type="button" class="niche-btn active" data-niche="barber">💈 Барбершоп</button>
+        <button type="button" class="niche-btn" data-niche="sto">🔧 СТО</button>
+        <button type="button" class="niche-btn" data-niche="workshop">🛠 Майстерня</button>
+        <button type="button" class="niche-btn" data-niche="photo">📸 Фотограф</button>
+      </div>
+    </section>
+
+    <div class="grid-layout">
+      <div>
+        <!-- Крок 1 -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>1. Оберіть послугу</span>
+            <span class="step-hint">Натисніть на картку</span>
+          </div>
+          <div class="services-grid" id="servicesGrid"></div>
+        </div>
+
+        <!-- Крок 2 -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>2. Оберіть день і час</span>
+            <span class="step-hint">Вільні вікна</span>
+          </div>
+          <div class="days-row" id="daysRow"></div>
+          <div class="slots-grid" id="slotsGrid"></div>
+        </div>
+
+        <!-- Крок 3 -->
+        <div class="panel" style="margin-bottom: 0;">
+          <div class="panel-title">
+            <span>3. Ваші контакти</span>
+            <span class="step-hint">Для підтвердження</span>
+          </div>
+          <form class="form-grid" id="bookingForm" onsubmit="return false;">
+            <div class="field">
+              <label for="clientName">Ім’я *</label>
+              <input type="text" id="clientName" placeholder="Наприклад, Олександр" />
+            </div>
+            <div class="field">
+              <label for="clientPhone">Телефон *</label>
+              <input type="tel" id="clientPhone" placeholder="+380 XX XXX XX XX" />
+            </div>
+            <div class="field full">
+              <label for="clientComment">Коментар (необов’язково)</label>
+              <textarea id="clientComment" placeholder="Побажання, марка авто, локація або інші деталі..."></textarea>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Права панель -->
+      <aside class="panel summary-panel">
+        <div class="panel-title">Ваш запис</div>
+        <div class="summary-box">
+          <div class="summary-label">До сплати (орієнтовно)</div>
+          <div class="summary-total" id="sumPrice">0 грн</div>
+        </div>
+
+        <div class="stat-list">
+          <div class="stat-row"><span class="stat-name">Заклад</span><span class="stat-val" id="sumNiche">—</span></div>
+          <div class="stat-row"><span class="stat-name">Послуга</span><span class="stat-val" id="sumService">—</span></div>
+          <div class="stat-row"><span class="stat-name">Тривалість</span><span class="stat-val" id="sumDur">—</span></div>
+          <div class="stat-row"><span class="stat-name">Дата та час</span><span class="stat-val" id="sumDateTime">—</span></div>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-primary" id="submitBtn">Підтвердити запис</button>
+          <div class="msg-row">
+            <a href="https://t.me/AI2011TI" target="_blank" rel="noopener" class="btn btn-tg" id="tgLink">Telegram</a>
+            <a href="viber://chat?number=%2B380735213171" class="btn btn-vb" id="vbLink">Viber</a>
+          </div>
+          <button type="button" class="btn btn-outline" id="copyBtn">Скопіювати заявку</button>
+        </div>
+
+        <div class="status-note" id="statusNote">Демо-режим: дані не зберігаються на сервері.</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const DATA = {
+      barber: {
+        label: 'Барбершоп',
+        title: 'Онлайн-запис у барбершоп',
+        desc: 'Оберіть стрижку або комплекс, вільний день і час — заявка миттєво формується для підтвердження.',
+        services: [
+          { name: 'Чоловіча стрижка', desc: 'Консультація, миття, стрижка, укладка', price: 500, dur: '60 хв' },
+          { name: 'Стрижка бороди', desc: 'Моделювання форми, небезпечна бритва, олія', price: 350, dur: '40 хв' },
+          { name: 'Комплекс (стрижка + борода)', desc: 'Повний догляд з гарячим рушником', price: 750, dur: '90 хв' },
+          { name: 'Батько + син', desc: 'Дві стрижки поруч без очікування', price: 850, dur: '75 хв' }
+        ],
+        busy: ['11:00', '15:00']
+      },
+      sto: {
+        label: 'СТО / Автосервіс',
+        title: 'Запис на СТО та діагностику',
+        desc: 'Швидке бронювання часу на ТО, діагностику чи шиномонтаж без дзвінків і очікування.',
+        services: [
+          { name: 'Комп’ютерна діагностика', desc: 'Сканування всіх блоків, розшифровка помилок', price: 600, dur: '45 хв' },
+          { name: 'Заміна оливи та фільтрів', desc: 'Робота з перевіркою рівнів рідин', price: 700, dur: '60 хв' },
+          { name: 'Діагностика ходової', desc: 'Огляд на підйомнику + список запчастин', price: 400, dur: '40 хв' },
+          { name: 'Сезонний шиномонтаж', desc: 'Зняття, балансування, встановлення (R15–R17)', price: 950, dur: '60 хв' }
+        ],
+        busy: ['10:00', '13:00', '17:00']
+      },
+      workshop: {
+        label: 'Майстерня',
+        title: 'Запис у майстерню / ремонт',
+        desc: 'Оберіть тип послуги та зручний слот для огляду, заміру чи передачі виробу в роботу.',
+        services: [
+          { name: 'Виїзд на замір / консультація', desc: 'Огляд об’єкта, точний прорахунок на місці', price: 500, dur: '60 хв' },
+          { name: 'Дрібні зварювальні роботи', desc: 'Петлі, кронштейни, підсилення конструкцій', price: 900, dur: '90 хв' },
+          { name: 'Ремонт воріт / хвіртки', desc: 'Регулювання, заміна замка або навісів', price: 1100, dur: '120 хв' },
+          { name: 'Складання / монтаж меблів', desc: 'Оперативний виїзд з власним інструментом', price: 800, dur: '90 хв' }
+        ],
+        busy: ['12:00', '16:00']
+      },
+      photo: {
+        label: 'Фотограф',
+        title: 'Бронювання фотосесії',
+        desc: 'Оберіть пакет зйомки, бажану дату та годину — деталі локації узгодимо у месенджері.',
+        services: [
+          { name: 'Індивідуальна зйомка', desc: '20 оброблених фото + усі вдалі оригінали', price: 2200, dur: '60 хв' },
+          { name: 'Love Story / Сімейна', desc: '35 оброблених фото, допомога з позуванням', price: 2800, dur: '90 хв' },
+          { name: 'Контент для бізнесу', desc: 'Фото товарів, портрети майстра, атмосфера', price: 3200, dur: '120 хв' },
+          { name: 'Експрес-портрет', desc: '10 фото для резюме чи соцмереж', price: 1400, dur: '30 хв' }
+        ],
+        busy: ['11:00', '14:00']
+      }
+    };
+
+    const SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+    const WEEKDAYS = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const MONTHS = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+
+    const el = id => document.getElementById(id);
+    const fmtMoney = n => n.toLocaleString('uk-UA') + ' грн';
+
+    // Генеруємо найближчі 7 днів
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      return {
+        key: d.toISOString().slice(0, 10),
+        week: i === 0 ? 'Сьог.' : WEEKDAYS[d.getDay()],
+        label: `${d.getDate()} ${MONTHS[d.getMonth()]}`,
+        full: `${d.getDate()} ${MONTHS[d.getMonth()]} (${WEEKDAYS[d.getDay()]})`
+      };
+    });
+
+    let state = {
+      niche: 'barber',
+      serviceIdx: 0,
+      dayIdx: 0,
+      slot: '10:00'
+    };
+
+    function renderAll() {
+      const niche = DATA[state.niche];
+      el('pageTitle').textContent = niche.title;
+      el('pageDesc').textContent = niche.desc;
+
+      // Послуги
+      el('servicesGrid').innerHTML = niche.services.map((s, idx) => `
+        <div class="service-card ${idx === state.serviceIdx ? 'active' : ''}" data-idx="${idx}">
+          <div>
+            <div class="service-name">${s.name}</div>
+            <div class="service-desc">${s.desc}</div>
+          </div>
+          <div class="service-meta">
+            <span class="service-price">${fmtMoney(s.price)}</span>
+            <span class="service-dur">${s.dur}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.service-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.serviceIdx = Number(card.dataset.idx);
+          renderAll();
+        });
+      });
+
+      // Дні
+      el('daysRow').innerHTML = days.map((d, idx) => `
+        <div class="day-chip ${idx === state.dayIdx ? 'active' : ''}" data-idx="${idx}">
+          <div class="day-week">${d.week}</div>
+          <div class="day-num">${d.label}</div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.day-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.dayIdx = Number(chip.dataset.idx);
+          renderAll();
+        });
+      });
+
+      // Часові слоти
+      const busy = niche.busy;
+      if (busy.includes(state.slot)) {
+        state.slot = SLOTS.find(t => !busy.includes(t)) || SLOTS[0];
+      }
+
+      el('slotsGrid').innerHTML = SLOTS.map(time => {
+        const isBusy = busy.includes(time);
+        const isActive = state.slot === time;
+        return `<button type="button" class="slot-btn ${isActive ? 'active' : ''}" ${isBusy ? 'disabled' : ''} data-time="${time}">${time}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.slot-btn:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.slot = btn.dataset.time;
+          renderAll();
+        });
+      });
+
+      updateSummary();
+    }
+
+    function buildMessage() {
+      const niche = DATA[state.niche];
+      const srv = niche.services[state.serviceIdx];
+      const day = days[state.dayIdx];
+      const name = el('clientName').value.trim() || 'не вказано';
+      const phone = el('clientPhone').value.trim() || 'не вказано';
+      const comment = el('clientComment').value.trim();
+
+      const lines = [
+        `Заявка на запис (${niche.label}):`,
+        `• Послуга: ${srv.name} (${fmtMoney(srv.price)}, ${srv.dur})`,
+        `• Дата і час: ${day.full} о ${state.slot}`,
+        `• Клієнт: ${name}`,
+        `• Телефон: ${phone}`
+      ];
+      if (comment) lines.push(`• Коментар: ${comment}`);
+      return lines.join('\n');
+    }
+
+    function updateSummary() {
+      const niche = DATA[state.niche];
+      const srv = niche.services[state.serviceIdx];
+      const day = days[state.dayIdx];
+
+      el('sumPrice').textContent = fmtMoney(srv.price);
+      el('sumNiche').textContent = niche.label;
+      el('sumService').textContent = srv.name;
+      el('sumDur').textContent = srv.dur;
+      el('sumDateTime').textContent = `${day.label}, ${state.slot}`;
+
+      const text = encodeURIComponent(buildMessage());
+      el('tgLink').href = `https://t.me/AI2011TI?text=${text}`;
+    }
+
+    // Перемикач ніш
+    document.querySelectorAll('.niche-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.niche-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.niche = btn.dataset.niche;
+        state.serviceIdx = 0;
+        renderAll();
+      });
+    });
+
+    ['clientName', 'clientPhone', 'clientComment'].forEach(id => {
+      el(id).addEventListener('input', updateSummary);
+    });
+
+    el('submitBtn').addEventListener('click', () => {
+      const name = el('clientName').value.trim();
+      const phone = el('clientPhone').value.trim();
+      const note = el('statusNote');
+
+      if (!name || !phone) {
+        note.className = 'status-note';
+        note.textContent = 'Будь ласка, вкажіть ім’я та телефон.';
+        return;
+      }
+
+      const btn = el('submitBtn');
+      btn.textContent = 'Запис сформовано!';
+      btn.classList.add('done');
+      note.className = 'status-note ok';
+      note.textContent = 'Готово! Можна одразу надіслати в Telegram або скопіювати.';
+
+      setTimeout(() => {
+        btn.textContent = 'Підтвердити запис';
+        btn.classList.remove('done');
+      }, 2500);
+    });
+
+    el('copyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(buildMessage()).then(() => {
+        const btn = el('copyBtn');
+        btn.textContent = 'Скопійовано!';
+        setTimeout(() => { btn.textContent = 'Скопіювати заявку'; }, 2000);
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

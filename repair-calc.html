@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор вартості ремонту — Демо</title>
+  <style>
+    :root {
+      --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b;
+      --border: #262b36; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --accent-hover: #2563eb; --success: #10b981;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg); color: var(--text); line-height: 1.5;
+      -webkit-font-smoothing: antialiased; padding-bottom: 60px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; background: rgba(15, 17, 21, 0.85);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 100;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .back-link { font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+    .back-link:hover { color: var(--text); }
+
+    .hero { padding: 48px 0 32px; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12); color: #60a5fa;
+      font-size: 0.8rem; font-weight: 500; margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); letter-spacing: -0.02em; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 600px; font-size: 0.98rem; }
+
+    .calc-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+    .panel-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; color: var(--muted); }
+    input[type="number"] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; color: var(--text); font-size: 0.98rem; outline: none;
+    }
+    input[type="number"]:focus { border-color: var(--accent); }
+
+    .tier-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+    .tier-option {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.2s; user-select: none;
+    }
+    .tier-option input { display: none; }
+    .tier-option .tier-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; color: var(--text); }
+    .tier-option .tier-desc { font-size: 0.75rem; color: var(--muted); }
+    .tier-option.active { background: rgba(59, 130, 246, 0.14); border-color: var(--accent); }
+    .tier-option.active .tier-name { color: #60a5fa; }
+
+    .works-list { display: flex; flex-direction: column; gap: 10px; }
+    .work-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; cursor: pointer; transition: border-color 0.2s;
+    }
+    .work-item:hover { border-color: #3f4656; }
+    .work-left { display: flex; align-items: center; gap: 12px; }
+    .work-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .work-title { font-size: 0.93rem; font-weight: 500; color: var(--text); }
+    .work-rate { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+
+    .results-panel { position: sticky; top: 84px; }
+    .total-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .total-label { font-size: 0.82rem; color: #93c5fd; margin-bottom: 4px; }
+    .total-value { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; }
+    .stat-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .stat-name { color: var(--muted); }
+    .stat-val { font-weight: 600; text-align: right; }
+
+    .btn {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center;
+      padding: 13px 18px; border-radius: 10px; font-weight: 500; font-size: 0.95rem;
+      border: none; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary.copied { background: var(--success); }
+    .note { margin-top: 12px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+    @media (max-width: 760px) { .calc-grid { grid-template-columns: 1fr; } .results-panel { position: static; } }
+    @media (max-width: 480px) { .form-grid, .tier-group { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo">DevPortfolio</a>
+      <a href="index.html" class="back-link">← Назад до портфоліо</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">Демо-калькулятор</div>
+      <h1>Калькулятор вартості ремонту</h1>
+      <p>Оберіть площу, клас матеріалів та потрібні види робіт — отримайте орієнтовний кошторис і скопіюйте його одним кліком.</p>
+    </section>
+
+    <div class="calc-grid">
+      <div class="panel">
+        <div class="panel-title">1. Параметри приміщення</div>
+        <div class="form-grid">
+          <div class="field"><label for="area">Площа підлоги (м²)</label><input type="number" id="area" value="50" min="1" step="1" /></div>
+          <div class="field"><label for="rooms">Кількість кімнат / зон</label><input type="number" id="rooms" value="2" min="1" step="1" /></div>
+        </div>
+
+        <div class="panel-title">2. Клас матеріалів</div>
+        <div class="tier-group" id="tierGroup">
+          <label class="tier-option" data-mult="0.85" data-mat-mult="0.7" data-label="Економ">
+            <input type="radio" name="tier" value="econom" />
+            <div class="tier-name">Економ</div><div class="tier-desc">Базові рішення</div>
+          </label>
+          <label class="tier-option active" data-mult="1" data-mat-mult="1" data-label="Стандарт">
+            <input type="radio" name="tier" value="standard" checked />
+            <div class="tier-name">Стандарт</div><div class="tier-desc">Оптимальна ціна</div>
+          </label>
+          <label class="tier-option" data-mult="1.35" data-mat-mult="1.55" data-label="Преміум">
+            <input type="radio" name="tier" value="premium" />
+            <div class="tier-name">Преміум</div><div class="tier-desc">Топ-матеріали</div>
+          </label>
+        </div>
+
+        <div class="panel-title">3. Види робіт</div>
+        <div class="works-list" id="worksList">
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Демонтаж і підготовка" data-rate="350" data-mat="100" /><span class="work-title">Демонтаж і підготовка</span></div><span class="work-rate">350 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Стяжка підлоги" data-rate="420" data-mat="450" checked /><span class="work-title">Стяжка підлоги</span></div><span class="work-rate">420 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Штукатурка стін" data-rate="480" data-mat="380" checked /><span class="work-title">Штукатурка та вирівнювання стін</span></div><span class="work-rate">480 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Електрика (розводка)" data-rate="550" data-mat="500" checked /><span class="work-title">Електрика (точки + щиток)</span></div><span class="work-rate">550 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Сантехніка" data-rate="400" data-mat="450" /><span class="work-title">Сантехніка та виводи</span></div><span class="work-rate">400 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Укладання плитки" data-rate="750" data-mat="900" /><span class="work-title">Укладання плитки</span></div><span class="work-rate">750 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Ламінат / кварц-вініл" data-rate="320" data-mat="700" checked /><span class="work-title">Ламінат / кварц-вініл</span></div><span class="work-rate">320 грн/м²</span></label>
+          <label class="work-item"><div class="work-left"><input type="checkbox" data-work="Фарбування / шпалери" data-rate="360" data-mat="300" /><span class="work-title">Фарбування стін / шпалери</span></div><span class="work-rate">360 грн/м²</span></label>
+        </div>
+      </div>
+
+      <aside class="panel results-panel">
+        <div class="panel-title">Кошторис</div>
+        <div class="total-box">
+          <div class="total-label">Орієнтовна вартість під ключ</div>
+          <div class="total-value" id="totalCost">0 грн</div>
+        </div>
+        <div class="stat-list">
+          <div class="stat-row"><span class="stat-name">Площа / клас</span><span class="stat-val" id="metaOut">50 м² • Стандарт</span></div>
+          <div class="stat-row"><span class="stat-name">Обрано видів робіт</span><span class="stat-val" id="countOut">0 шт.</span></div>
+          <div class="stat-row"><span class="stat-name">Вартість робіт</span><span class="stat-val" id="workCostOut">0 грн</span></div>
+          <div class="stat-row"><span class="stat-name">Матеріали (орієнтовно)</span><span class="stat-val" id="matCostOut">0 грн</span></div>
+          <div class="stat-row"><span class="stat-name">Ціна за 1 м²</span><span class="stat-val" id="perSqmOut">0 грн/м²</span></div>
+        </div>
+        <button class="btn btn-primary" id="copyBtn" type="button">Скопіювати кошторис</button>
+        <div class="note">Попередній розрахунок. Точна сума визначається після заміру об’єкта.</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const el = id => document.getElementById(id);
+    const fmtMoney = n => Math.round(n).toLocaleString('uk-UA') + ' грн';
+    let lastSummary = '';
+
+    const tierOptions = document.querySelectorAll('.tier-option');
+    tierOptions.forEach(opt => {
+      opt.addEventListener('click', () => {
+        tierOptions.forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        opt.querySelector('input').checked = true;
+        calculate();
+      });
+    });
+
+    function calculate() {
+      const area = Math.max(0, parseFloat(el('area').value) || 0);
+      const rooms = Math.max(1, parseInt(el('rooms').value) || 1);
+      const activeTier = document.querySelector('.tier-option.active');
+      const workMult = parseFloat(activeTier.dataset.mult) || 1;
+      const matMult = parseFloat(activeTier.dataset.matMult) || 1;
+      const tierLabel = activeTier.dataset.label;
+      const checked = Array.from(document.querySelectorAll('#worksList input[type="checkbox"]:checked'));
+
+      let totalWork = 0, totalMat = 0;
+      const selectedNames = [];
+      checked.forEach(cb => {
+        totalWork += (parseFloat(cb.dataset.rate) || 0) * area * workMult;
+        totalMat += (parseFloat(cb.dataset.mat) || 0) * area * matMult;
+        selectedNames.push(cb.dataset.work);
+      });
+
+      const grandTotal = totalWork + totalMat;
+      const perSqm = area > 0 ? grandTotal / area : 0;
+
+      el('metaOut').textContent = `${area} м² • ${tierLabel}`;
+      el('countOut').textContent = `${checked.length} шт.`;
+      el('workCostOut').textContent = fmtMoney(totalWork);
+      el('matCostOut').textContent = fmtMoney(totalMat);
+      el('perSqmOut').textContent = fmtMoney(perSqm) + '/м²';
+      el('totalCost').textContent = fmtMoney(grandTotal);
+
+      lastSummary = [
+        `Попередній кошторис ремонту:`,
+        `• Площа: ${area} м² (${rooms} кімн.)`,
+        `• Клас матеріалів: ${tierLabel}`,
+        `• Види робіт: ${selectedNames.length ? selectedNames.join(', ') : 'не обрано'}`,
+        `• Робота: ${fmtMoney(totalWork)}`,
+        `• Матеріали (орієнтовно): ${fmtMoney(totalMat)}`,
+        `• Разом: ${fmtMoney(grandTotal)} (~${fmtMoney(perSqm)}/м²)`
+      ].join('\n');
+    }
+
+    el('area').addEventListener('input', calculate);
+    el('rooms').addEventListener('input', calculate);
+    document.querySelectorAll('#worksList input[type="checkbox"]').forEach(cb => cb.addEventListener('change', calculate));
+    el('copyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastSummary).then(() => {
+        const btn = el('copyBtn');
+        btn.textContent = 'Скопійовано!'; btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Скопіювати кошторис'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+    calculate();
+  </script>
+</body>
+</html>

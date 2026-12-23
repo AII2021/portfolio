@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Портфоліо — Сайти, калькулятори та веб-інструменти</title>
+  <meta name="description" content="Сайти, онлайн-калькулятори та веб-інструменти для малого бізнесу й майстрів. Від 1 до 4 днів." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Сайти, калькулятори та веб-інструменти на замовлення" />
+  <meta property="og:description" content="Для малого бізнесу й майстрів. Демо-роботи, ціни та контакти." />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M12 10l-6 6 6 6M20 10l6 6-6 6' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --border: #262b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      color-scheme: dark;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      position: sticky; top: 0;
+      background: rgba(15, 17, 21, 0.85);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; }
+    .nav-links a { padding: 10px 0; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero { padding: 88px 0 64px; border-bottom: 1px solid var(--border); }
+    .badge {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12); color: #60a5fa;
+      font-size: 0.82rem; font-weight: 500; margin-bottom: 20px;
+    }
+
+    h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 18px; max-width: 720px; }
+    .hero p { font-size: 1.08rem; color: var(--muted); max-width: 600px; margin-bottom: 32px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 22px; border-radius: 10px; font-weight: 500; font-size: 0.95rem;
+      text-decoration: none; transition: all 0.2s; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: #3f4656; }
+
+    section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    .section-title { font-size: 1.6rem; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .section-sub { color: var(--muted); margin-bottom: 36px; font-size: 0.98rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .card:hover { border-color: #3f4656; transform: translateY(-2px); }
+    .card-tag { font-size: 0.78rem; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 10px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
+    .card-link { font-size: 0.9rem; color: var(--text); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+    .card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+    .card:hover .card-link { color: #60a5fa; }
+    a:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
+    .card-link:focus-visible { outline: none; }
+    .card-link:focus-visible::after { outline: 2px solid #60a5fa; }
+
+    .price-list { display: flex; flex-direction: column; gap: 14px; }
+    .price-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .price-info h3 { font-size: 1.08rem; margin-bottom: 4px; }
+    .price-info p { color: var(--muted); font-size: 0.9rem; }
+    .price-meta { text-align: right; min-width: 150px; }
+    .price-value { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .price-time { font-size: 0.82rem; color: var(--muted); }
+
+    .contact-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px 28px; text-align: center; }
+    .contact-box h2 { font-size: 1.6rem; margin-bottom: 10px; }
+    .contact-box p { color: var(--muted); max-width: 480px; margin: 0 auto 28px; font-size: 0.96rem; }
+    .contact-box .btn-group { justify-content: center; }
+
+    footer { text-align: center; padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; }
+
+    @media (max-width: 600px) {
+      .nav-links { gap: 14px; font-size: 0.82rem; }
+      .price-meta { text-align: left; }
+      .btn-group .btn { flex: 1 1 100%; }
+      .hero { padding: 56px 0 48px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">DevPortfolio</a>
+      <nav class="nav-links">
+        <a href="#projects">Роботи</a>
+        <a href="#pricing">Ціни</a>
+        <a href="#contacts">Контакти</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="about">
+      <div class="badge">Доступний до нових замовлень</div>
+      <h1>Створюю швидкі сайти, онлайн-калькулятори та міні-додатки</h1>
+      <p>
+        Допомагаю малому бізнесу, майстрам і командам автоматизувати розрахунки та отримати сучасний сайт. Від ідеї до готового посилання — за 1–4 дні, без зайвих переплат за складні платформи.
+      </p>
+      <div class="btn-group">
+        <a href="#projects" class="btn btn-primary">Дивитись демо-роботи</a>
+        <a href="#contacts" class="btn btn-secondary">Обговорити проєкт</a>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2 class="section-title">Демо-роботи</h2>
+      <p class="section-sub">Приклади інтерактивних рішень, які можна адаптувати під ваш бізнес.</p>
+
+      <div class="grid">
+        <!-- Картка 1 -->
+        <article class="card">
+          <div>
+            <div class="card-tag">Калькулятор</div>
+            <h3>Калькулятор бетону та фундаменту</h3>
+            <p>Швидкий розрахунок об’єму бетону, запасу матеріалу, опалубки та орієнтовної вартості заливки плити прямо на сторінці.</p>
+          </div>
+          <a href="calculator.html" class="card-link">Відкрити демо →</a>
+        </article>
+
+        <!-- Картка 2 -->
+        <article class="card">
+          <div>
+            <div class="card-tag">Послуги / Квіз</div>
+            <h3>Калькулятор вартості ремонту</h3>
+            <p>Вибір площі, видів робіт і класу матеріалів із миттєвим підсумком та кнопкою копіювання готового кошторису для клієнта.</p>
+          </div>
+          <a href="repair-calc.html" class="card-link">Відкрити демо →</a>
+        </article>
+
+        <!-- Картка 3 -->
+        <article class="card">
+          <div>
+            <div class="card-tag">Веб-сайт</div>
+            <h3>Сила Воскресіння — Буча</h3>
+            <p>Сучасний інформаційний сайт спільноти: афіша подій, медіа-контент, зручна навігація та повна адаптація під телефон.</p>
+          </div>
+          <a href="https://sila-voskresinnya.azavkin-i.workers.dev" class="card-link" target="_blank" rel="noopener">Відкрити сайт →</a>
+        </article>
+
+        <!-- Картка 4 -->
+        <article class="card">
+          <div>
+            <div class="card-tag">Бронювання / Запис</div>
+            <h3>Міні-сайт запису клієнтів</h3>
+            <p>Універсальне демо під барбершоп, СТО, майстерню чи фотографа: вибір послуги, дня, часу та миттєва заявка в Telegram/Viber.</p>
+          </div>
+          <a href="booking-demo.html" class="card-link">Відкрити демо →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2 class="section-title">Послуги та ціни</h2>
+      <p class="section-sub">Точну суму називаю до початку роботи, без прихованих платежів. Безкоштовне розміщення сайту на надійному хостингу.</p>
+
+      <div class="price-list">
+        <div class="price-item">
+          <div class="price-info">
+            <h3>Онлайн-калькулятор / квіз</h3>
+            <p>Розрахунок вартості послуг, матеріалів чи доставки + відправка результату в Telegram або Viber.</p>
+          </div>
+          <div class="price-meta">
+            <div class="price-value">1 500 – 3 000 грн</div>
+            <div class="price-time">1–2 дні</div>
+          </div>
+        </div>
+
+        <div class="price-item">
+          <div class="price-info">
+            <h3>Міні-сайт / візитка (Landing)</h3>
+            <p>Одна сторінка з описом послуг, цінами, прикладами робіт і контактами. Адаптація під телефон.</p>
+          </div>
+          <div class="price-meta">
+            <div class="price-value">2 500 – 5 000 грн</div>
+            <div class="price-time">2–4 дні</div>
+          </div>
+        </div>
+
+        <div class="price-item">
+          <div class="price-info">
+            <h3>Генератор кошторису / документів</h3>
+            <p>Веб-інструмент: вводиш дані → автоматичний підрахунок → готовий текст або PDF для клієнта.</p>
+          </div>
+          <div class="price-meta">
+            <div class="price-value">2 000 – 4 000 грн</div>
+            <div class="price-time">2–3 дні</div>
+          </div>
+        </div>
+
+        <div class="price-item">
+          <div class="price-info">
+            <h3>Правки та оновлення сайту</h3>
+            <p>Змінити тексти/фото, полагодити відображення на телефоні, додати форму або нову кнопку.</p>
+          </div>
+          <div class="price-meta">
+            <div class="price-value">від 500 грн</div>
+            <div class="price-time">від кількох годин</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts">
+      <div class="contact-box">
+        <h2>Є ідея або задача?</h2>
+        <p>Напишіть коротко, що потрібно порахувати чи показати на сайті — я запропоную рішення та скажу точну вартість.</p>
+        <div class="btn-group">
+          <a href="https://t.me/AI2011TI" target="_blank" rel="noopener" class="btn btn-primary">Telegram (@AI2011TI)</a>
+          <a href="tel:+380735213171" class="btn btn-secondary">073 521 31 71</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 • Створено для швидкого старту та зручної роботи</div>
+  </footer>
+
+</body>
+</html>
+```[cite: 2]
